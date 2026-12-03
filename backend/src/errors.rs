@@ -21,6 +21,7 @@ pub enum AppError {
     NotFound,
     GuestFailed(anyhow::Error), // guest trapped, hit a resource limit or returned an error
     GuestTimeout,
+    FunctionDisabled,
 }
 
 impl IntoResponse for AppError {
@@ -51,6 +52,11 @@ impl IntoResponse for AppError {
             AppError::GuestTimeout => (
                 StatusCode::REQUEST_TIMEOUT,
                 "Function execution timed out".to_string(),
+                None,
+            ),
+            AppError::FunctionDisabled => (
+                StatusCode::FORBIDDEN,
+                "Function is disabled".to_string(),
                 None,
             ),
             AppError::NotFound => (

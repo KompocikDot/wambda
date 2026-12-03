@@ -40,7 +40,7 @@ async fn execute(
     info!("starting function execution {id}");
 
     let trigger_time = chrono::Utc::now();
-    let func: Option<(i32, i32, i32, String)> = function::Entity::find_by_uuid(id)
+    let func: Option<(i32, i32, i32, String, bool)> = function::Entity::find_by_uuid(id)
         .join(JoinType::InnerJoin, function::Relation::User.def())
         .join(JoinType::InnerJoin, api_key::Relation::User.def().rev())
         .filter(api_key::Column::Key.eq(x_api_key))
@@ -49,15 +49,19 @@ async fn execute(
         .column(function::Column::MemoryLimit)
         .column(function::Column::Timeout)
         .column(function::Column::Envs)
+        .column(function::Column::Enabled)
         .into_tuple()
         .one(&state.db)
         .await
         .context("could not create query to find api_key matching function")?;
 
-    let (func_id, memory_limit_mb, timeout_s, envs_stringified) = match func {
+    let (func_id, memory_limit_mb, timeout_s, envs_stringified, enabled) = match func {
         Some(func) => func,
         None => return Err(AppError::NotFound),
     };
+    if !enabled {
+        return Err(AppError::FunctionDisabled);
+    }
     let envs: HashMap<String, String> = unstringify_envs(&envs_stringified)
         .into_iter()
         .map(|env| (env.key, env.value))
