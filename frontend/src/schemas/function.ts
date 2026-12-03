@@ -7,8 +7,9 @@ export const EnvVarSchema = v.object({
 
 export const CreateUpdateFunctionSchema = v.object({
   name: v.pipe(v.string(), v.minLength(1, 'Function name is required')),
-  memoryLimit: v.pipe(v.number(), v.minValue(1)),
-  timeout: v.pipe(v.number(), v.minValue(1)),
+  memoryLimit: v.pipe(v.number(), v.minValue(1), v.maxValue(2048, 'Memory limit cannot exceed 2048 MB')),
+  timeout: v.pipe(v.number(), v.minValue(1), v.maxValue(600, 'Timeout cannot exceed 600 s')),
+  enabled: v.boolean(),
   envs: v.array(EnvVarSchema),
   wasm: v.instance(File, 'Please upload a valid WebAssembly file'),
 });

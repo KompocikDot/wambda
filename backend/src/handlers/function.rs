@@ -13,6 +13,7 @@ use s3::serde_types::ObjectIdentifier;
 use sea_orm::{ActiveModelTrait, ActiveValue::Set, EntityTrait, QueryFilter, QuerySelect};
 use tokio::task;
 use uuid::Uuid;
+use validator::Validate;
 use wasmtime::Engine;
 
 use crate::{
@@ -42,6 +43,12 @@ pub fn functions_router() -> Router<Arc<AppState>> {
         .layer(from_extractor::<AuthUser>());
 }
 
+fn validate_payload(payload: &impl Validate) -> Result<(), AppError> {
+    payload.validate().map_err(|e| {
+        AppError::InvalidRequest(serde_json::to_value(&e).unwrap_or(serde_json::json!({})))
+    })
+}
+
 async fn precopmile_wasm(engine: Arc<Engine>, bytes: &[u8]) -> Result<Vec<u8>, AppError> {
     let bytes = bytes.to_vec();
     let compiled_module = task::spawn_blocking(move || {
@@ -60,6 +67,8 @@ async fn create_function(
     user: AuthUser,
     payload: TypedMultipart<CreateFunctionPayload>,
 ) -> Result<(StatusCode, Json<CreateFunctionResponse>), AppError> {
+    validate_payload(&*payload)?;
+
     let uuid = Uuid::now_v7();
 
     let wasm_hash = sha256::digest(payload.wasm.contents.as_ref());
@@ -72,6 +81,7 @@ async fn create_function(
         envs: Set(payload.envs_stringified.clone()),
         owner_id: Set(user.id),
         wasm_hash: Set(wasm_hash),
+        enabled: Set(payload.enabled.unwrap_or(true)),
         ..Default::default()
     };
 
@@ -197,6 +207,8 @@ async fn update_function(
     Path(function_id): Path<Uuid>,
     payload: TypedMultipart<UpdateFunctionPayload>,
 ) -> Result<StatusCode, AppError> {
+    validate_payload(&*payload)?;
+
     let fn_to_update = Function::find_by_uuid(function_id)
         .filter(function::COLUMN.owner_id.eq(user.id))
         .one(&state.db)
@@ -209,6 +221,9 @@ async fn update_function(
     update_function.memory_limit = Set(payload.memory_limit);
     update_function.timeout = Set(payload.timeout);
     update_function.envs = Set(payload.envs_stringified.clone());
+    if let Some(enabled) = payload.enabled {
+        update_function.enabled = Set(enabled);
+    }
 
     if let Some(wasm) = &payload.wasm {
         let wasm_hash = sha256::digest(wasm.contents.as_ref());

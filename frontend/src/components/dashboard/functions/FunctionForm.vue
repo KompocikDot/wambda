@@ -23,6 +23,7 @@ const formState = reactive<CreateUpdateFunctionInput>({
   name: '',
   memoryLimit: 512,
   timeout: 300,
+  enabled: true,
   envs: [],
   wasm: undefined as unknown as File,
 })
@@ -79,6 +80,7 @@ const onSubmit = async (event: FormSubmitEvent<UpdateFunctionOutput>) => {
   }
   payload.append('memoryLimit', event.data.memoryLimit.toString())
   payload.append('timeout', event.data.timeout.toString())
+  payload.append('enabled', String(event.data.enabled))
   payload.append('envsStringified', stringifyEnvVariables(event.data.envs))
 
   try {
@@ -105,6 +107,7 @@ const onLoad = async () => {
     formState.name = functionData.name
     formState.memoryLimit = functionData.memoryLimit
     formState.timeout = functionData.timeout
+    formState.enabled = functionData.enabled ?? true
     formState.envs = functionData.envs
   } catch (e) {
     console.error(e)
@@ -161,7 +164,8 @@ onMounted(() => {
             class="w-full"
             type="number"
             step="1"
-            min="0"
+            min="1"
+            max="600"
             placeholder="0"
             :loading="loading"
             :disabled="loading"
@@ -169,6 +173,13 @@ onMounted(() => {
           />
         </UFormField>
       </div>
+      <UFormField
+        label="Enabled"
+        name="enabled"
+        description="Disabled functions keep their configuration, but calls to them are rejected."
+      >
+        <USwitch :disabled="loading" v-model="formState.enabled" />
+      </UFormField>
       <div class="flex flex-col gap-2">
         <UFormField label="Environment variables">
           <div class="flex flex-col gap-y-2">
