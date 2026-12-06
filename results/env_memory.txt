@@ -1,0 +1,18 @@
+date: 2026-12-06T07:49:14Z
+host: localhost
+git: , 0 modified file(s)
+os: Ubuntu 26.04.1 LTS, kernel 7.0.0-43-generic, x86_64
+CPU(s):                                  8
+Model name:                              AMD EPYC 9845 160-Core Processor
+               total        used        free      shared  buff/cache   available
+Mem:            15Gi       1.0Gi       3.3Gi        26Mi        11Gi        14Gi
+docker: Docker version 29.9.2, build a82e528
+compose: 5.7.0
+wasmtime: wasmtime 47.0.3 (5554cc1a6 2026-07-31)
+rustc: rustc 1.96.1 (31fca3adb 2026-06-26)
+oha: oha 1.16.0
+image: faasm-backend:latest faafdc59a941 113MB
+image: faasm-nginx:latest 35875d63ec1d 105MB
+image: wambda-bench-native:latest 6434bfe566c3 14.4MB
+image: rustfs/rustfs:<none> 41fe89380f41 314MB
+image: postgres:<none> 1b1689b20d16 433MB
