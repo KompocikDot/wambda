@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import SidebarPanel from '@/components/dashboard/SidebarPanel.vue'
 import { $api } from '@/composables/useAPI'
+import { UI_LOCALE } from '@/locale'
 import type { TableColumn, TableRow } from '@nuxt/ui'
 import { computed, h, onMounted, ref, resolveComponent } from 'vue'
 import { useRouter } from 'vue-router'
@@ -67,7 +68,7 @@ const columns: TableColumn<Function>[] = [
   {
     accessorKey: 'invocations',
     header: 'invocations (24h)',
-    cell: ({ row }) => row.getValue<number>('invocations').toLocaleString(),
+    cell: ({ row }) => row.getValue<number>('invocations').toLocaleString(UI_LOCALE),
   },
 ]
 

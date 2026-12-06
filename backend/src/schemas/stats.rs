@@ -36,15 +36,38 @@ impl From<models::stats::UsageOverTime> for UsagePoint {
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
+// The *_change fields compare the last 24 hours with the 24 hours before; they are null when
+// there is no data to compare with (no runs in the previous period).
 pub struct DashboardStats {
     pub total_invocations: i64,
-    pub invocations_change_pct: f64,
-    
+    pub invocations_change_pct: Option<f64>,
+
     pub error_rate_pct: f64,
-    pub error_rate_change_pct: f64,
-    
+    pub error_rate_change_pct: Option<f64>,
+
     pub avg_latency_ms: f64,
-    pub latency_change_ms: f64,
+    pub latency_change_ms: Option<f64>,
+}
+
+// Number of the user's functions per status (same rules as the function list, see function::STATUS_SQL).
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct FunctionsSummary {
+    pub total: i64,
+    pub active: i64,
+    pub degraded: i64,
+    pub disabled: i64,
+}
+
+impl From<models::stats::FunctionStatusCounts> for FunctionsSummary {
+    fn from(value: models::stats::FunctionStatusCounts) -> Self {
+        Self {
+            total: value.total,
+            active: value.total - value.degraded - value.disabled,
+            degraded: value.degraded,
+            disabled: value.disabled,
+        }
+    }
 }
 
 #[derive(Serialize)]
@@ -52,5 +75,6 @@ pub struct DashboardStats {
 pub struct StatsResponse {
     pub invocations: Vec<Invocation>,
     pub usage_over_time: Vec<UsagePoint>,
-    pub metrics: DashboardStats
+    pub metrics: DashboardStats,
+    pub functions: FunctionsSummary,
 }

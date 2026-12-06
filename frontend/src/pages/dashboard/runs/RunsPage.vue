@@ -4,6 +4,7 @@ import { computed, ref, resolveComponent, h, onMounted, onUnmounted } from 'vue'
 import type { TableColumn, TableRow } from '@nuxt/ui'
 import { useRouter } from 'vue-router'
 import { $api } from '@/composables/useAPI'
+import { UI_LOCALE } from '@/locale'
 
 const UBadge = resolveComponent('UBadge')
 const router = useRouter()
@@ -87,7 +88,7 @@ const columns: TableColumn<Run>[] = [
     cell: ({ row }) => {
       const timestamp = row.getValue<number>('triggeredAt')
       const date = new Date(timestamp)
-      return `${date.toLocaleTimeString()} ${date.toLocaleDateString()}`
+      return `${date.toLocaleTimeString(UI_LOCALE)} ${date.toLocaleDateString(UI_LOCALE)}`
     },
   },
 ]
@@ -160,11 +161,7 @@ onUnmounted(() => {
       <UDashboardNavbar title="Runs" icon="i-lucide-play" class="w-full" />
       <UDashboardPanel class="px-6 py-4 gap-y-4 flex flex-col min-h-0 h-full w-full">
         <div class="flex gap-x-2">
-          <UInput
-            icon="i-lucide-search"
-            placeholder="Search runs..."
-            v-model="globalTableFilter"
-          />
+          <UInput icon="i-lucide-search" placeholder="Search runs..." v-model="globalTableFilter" />
           <USelect
             v-model="timeFilter"
             class="w-36"
