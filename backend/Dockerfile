@@ -12,7 +12,7 @@ RUN mkdir src && echo "fn main() {}" > src/main.rs \
     && rm -rf src target/release/deps/wambda* target/release/wambda*
 
 COPY src ./src
-RUN cargo build --release
+RUN touch src/main.rs && cargo build --release
 
 # cc (not static): the binary links glibc, libgcc_s and libssl (native-tls)
 FROM gcr.io/distroless/cc-debian13:nonroot

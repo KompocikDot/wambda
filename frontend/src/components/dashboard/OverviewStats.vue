@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { UI_LOCALE } from '@/locale'
+
 export type OverviewStat = {
   header: string
   value: number | string
@@ -20,7 +22,7 @@ defineProps<{
       <div class="text-muted text-sm">{{ stat.header }}</div>
       <USkeleton v-if="loading" class="h-8 w-full" />
       <div v-else class="text-3xl font-bold text-highlighted flex">
-        <div>{{ stat.value.toLocaleString() }}</div>
+        <div>{{ stat.value.toLocaleString(UI_LOCALE) }}</div>
         <div v-if="stat.valueUnit !== undefined">{{ stat.valueUnit }}</div>
       </div>
       <USkeleton v-if="loading" class="h-8 w-full" />

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { VisXYContainer, VisArea, VisLine, VisAxis } from '@unovis/vue'
 import { Scale } from '@unovis/ts'
+import { UI_LOCALE } from '@/locale'
 
 export type InvocationGraphPoint = {
   timestamp: number
@@ -16,12 +17,12 @@ const y = (d: InvocationGraphPoint) => d.totalInvocations
 const xtimeScale = Scale.scaleTime()
 
 const xTickFormat = (tick: number) => {
-  return new Date(tick).toLocaleDateString(undefined, {
+  return new Date(tick).toLocaleDateString(UI_LOCALE, {
     month: 'short',
     day: 'numeric',
   })
 }
-const yTickFormat = (tick: number) => tick.toLocaleString()
+const yTickFormat = (tick: number) => tick.toLocaleString(UI_LOCALE)
 </script>
 
 <template>

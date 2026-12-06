@@ -13,6 +13,13 @@ pub struct UsageOverTime {
 }
 
 #[derive(Debug, FromQueryResult)]
+pub struct FunctionStatusCounts {
+    pub total: i64,
+    pub degraded: i64,
+    pub disabled: i64,
+}
+
+#[derive(Debug, FromQueryResult)]
 pub struct RawDashboardMetrics {
     pub current_invocations: i64,
     pub prev_invocations: i64,
